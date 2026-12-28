@@ -1,0 +1,10 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {clamp,cropRect,rotateDimensions,fitSize,fileName}=require('../app.js');
+const state={left:0,right:0,top:0,bottom:0};
+test('full image',()=>assert.deepEqual(cropRect(1200,800,state),{x:0,y:0,w:1200,h:800}));
+test('crop correct',()=>assert.deepEqual(cropRect(1000,800,{left:10,right:20,top:25,bottom:0}),{x:100,y:200,w:700,h:600}));
+test('crop bounds',()=>{const r=cropRect(3,3,{left:99,right:99,top:99,bottom:99});assert(r.w>=1&&r.h>=1&&r.x+r.w<=3&&r.y+r.h<=3);});
+test('rotation geometry',()=>{assert.deepEqual(rotateDimensions(1200,800,90),{w:800,h:1200});assert.deepEqual(rotateDimensions(1200,800,180),{w:1200,h:800});});
+test('size limits',()=>{const r=fitSize(8000,8000);assert(r.w*r.h<=16000000&&r.w===4000&&r.h===4000);assert.deepEqual(fitSize(200,100),{w:200,h:100});});
+test('safe names',()=>{assert.equal(fileName('foto.jpg','image/png'),'foto-lavaframe.png');assert.equal(fileName('a/b.jpg','image/webp'),'a_b-lavaframe.webp');});
+test('numeric bounds',()=>{assert.equal(clamp('x',0,100),0);assert.equal(clamp(150,0,100),100);});
